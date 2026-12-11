@@ -2,13 +2,13 @@
   "9547|2026-12-24|Roma Termini|Salerno|Standard": {
     "disponibile": false,
     "errori": 0,
-    "ultimo_controllo": "11/12 15:25",
+    "ultimo_controllo": "11/12 15:31",
     "ultimo_esito": "classe Standard esaurita"
   },
   "8868|2026-12-11|Salerno|Roma|Standard": {
     "disponibile": true,
     "errori": 0,
-    "ultimo_controllo": "11/12 15:25",
+    "ultimo_controllo": "11/12 15:31",
     "ultimo_esito": "classe Standard da 56.00 €"
   }
 }
