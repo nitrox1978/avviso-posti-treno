@@ -3,7 +3,7 @@ Controlla sul sito Trenitalia (lefrecce.it) se sui treni elencati in treni.json
 si e' liberato un posto per 1 passeggero nella classe scelta, e manda un avviso
 sul telefono (ntfy e/o Telegram).
 
-Ogni treno viene controllato fino a 10 ore prima della partenza, poi viene
+Ogni treno viene controllato fino a 10 minuti prima della partenza, poi viene
 tolto automaticamente dalla lista.
 """
 
@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 
 BASE = "https://www.lefrecce.it/Channels.Website.BFF.WEB/website"
 ROMA = ZoneInfo("Europe/Rome")
-ORE_STOP_PRIMA = 10
+MINUTI_STOP_PRIMA = 10
 FILE_TRENI = "treni.json"
 FILE_STATO = "stato.json"
 DEBUG = os.environ.get("DEBUG", "").lower() in ("1", "true", "si", "yes")
@@ -204,6 +204,9 @@ def disponibilita_classe(elem, classe):
                 st = str(o.get("status", "")).upper()
                 if any(s in st for s in ("NOT", "SOLD", "UNAVAIL", "FULL")):
                     continue
+                q_disp = o.get("availableAmount")
+                if isinstance(q_disp, (int, float)) and q_disp <= 0:
+                    continue
                 q = prezzo_di(o)
                 if q is not None and (p is None or q < p):
                     p = q
@@ -247,10 +250,10 @@ def main():
         s = stato.setdefault(k, {"disponibile": False, "errori": 0})
         partenza = datetime.strptime(f"{t['data']} {t['ora']}", "%Y-%m-%d %H:%M").replace(tzinfo=ROMA)
 
-        if ora_adesso >= partenza - timedelta(hours=ORE_STOP_PRIMA):
-            log(f"Fine controllo (meno di {ORE_STOP_PRIMA} ore alla partenza): {descrizione(t)}")
+        if ora_adesso >= partenza - timedelta(minutes=MINUTI_STOP_PRIMA):
+            log(f"Fine controllo (meno di {MINUTI_STOP_PRIMA} minuti alla partenza): {descrizione(t)}")
             avvisa("Controllo terminato",
-                   f"{descrizione(t)}: smetto di controllare, mancano meno di {ORE_STOP_PRIMA} ore.")
+                   f"{descrizione(t)}: smetto di controllare, mancano meno di {MINUTI_STOP_PRIMA} minuti.")
             stato.pop(k, None)
             continue
 
