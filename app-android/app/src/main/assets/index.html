@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Avviso Treni</title>
+<style>
+  :root { --rosso:#C8102E; --verde:#1E8E3E; --grigio:#5F6670; --bordo:#DDE1E6; }
+  * { box-sizing:border-box; font-family: system-ui, Roboto, sans-serif; }
+  body { margin:0; background:#F4F5F7; color:#1B1F24; }
+  header { background:var(--rosso); color:#fff; padding:18px 16px 14px; display:flex; align-items:center; gap:10px; }
+  header h1 { font-size:20px; margin:0; flex:1; }
+  header button { background:transparent; border:0; color:#fff; font-size:22px; padding:4px 8px; }
+  main { padding:14px; padding-bottom:110px; }
+  .card { background:#fff; border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .treno-top { display:flex; justify-content:space-between; align-items:center; }
+  .numero { font-weight:700; font-size:18px; }
+  .classe { font-size:12px; background:#EEF1F4; padding:3px 8px; border-radius:20px; color:var(--grigio); }
+  .tratta { margin:6px 0 2px; font-size:15px; }
+  .quando { color:var(--grigio); font-size:14px; }
+  .esito { margin-top:10px; padding:8px 10px; border-radius:10px; font-size:14px; background:#F6F7F9; }
+  .esito.libero { background:#E6F4EA; color:var(--verde); font-weight:600; }
+  .esito.pieno { background:#FDECEE; color:#A50E25; }
+  .azioni { display:flex; justify-content:flex-end; margin-top:10px; }
+  .btn { border:0; border-radius:12px; padding:12px 16px; font-size:16px; font-weight:600; }
+  .btn.primario { background:var(--rosso); color:#fff; }
+  .btn.secondario { background:#fff; color:var(--rosso); border:1.5px solid var(--rosso); }
+  .btn.piccolo { padding:7px 12px; font-size:14px; }
+  .btn.testo { background:transparent; color:#A50E25; }
+  .btn:disabled { opacity:.5; }
+  .barra { position:fixed; left:0; right:0; bottom:0; background:#fff; padding:12px 14px 18px; display:flex; gap:10px; box-shadow:0 -2px 8px rgba(0,0,0,.08); }
+  .barra .btn { flex:1; }
+  label { display:block; font-size:13px; color:var(--grigio); margin:12px 0 4px; }
+  input, select { width:100%; padding:12px; font-size:16px; border:1.5px solid var(--bordo); border-radius:10px; background:#fff; }
+  .riga { display:flex; gap:10px; } .riga > div { flex:1; }
+  .info { font-size:14px; color:var(--grigio); line-height:1.45; }
+  .vuoto { text-align:center; color:var(--grigio); padding:40px 10px; }
+  .attivita { font-size:13px; color:var(--grigio); }
+  .attivita div { padding:4px 0; border-bottom:1px solid #F0F1F3; }
+  #avviso { position:fixed; left:14px; right:14px; bottom:96px; background:#222; color:#fff; padding:12px 14px; border-radius:12px; font-size:14px; display:none; }
+  .nascosto { display:none !important; }
+  code { background:#EEF1F4; padding:1px 5px; border-radius:5px; }
+  ol { padding-left:20px; } li { margin-bottom:6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <button id="btnIndietro" class="nascosto" onclick="mostra('lista')">←</button>
+  <h1 id="titolo">Avviso Treni</h1>
+  <button id="btnAggiorna" onclick="aggiorna()" title="Aggiorna">⟳</button>
+  <button id="btnImpostazioni" onclick="mostra('impostazioni')" title="Impostazioni">⚙</button>
+</header>
+
+<!-- LISTA -->
+<main id="schermo-lista">
+  <div id="treni"></div>
+  <div class="card">
+    <div style="font-weight:600;margin-bottom:6px">Ultime attività su GitHub</div>
+    <div id="attivita" class="attivita">—</div>
+  </div>
+</main>
+
+<!-- AGGIUNGI -->
+<main id="schermo-aggiungi" class="nascosto">
+  <div class="card">
+    <label>Numero del treno</label>
+    <input id="fNumero" inputmode="numeric" placeholder="es. 9547">
+    <label>Stazione di partenza</label>
+    <input id="fDa" list="stazioni" placeholder="es. Roma Termini">
+    <label>Stazione di arrivo</label>
+    <input id="fA" list="stazioni" placeholder="es. Salerno">
+    <div class="riga">
+      <div><label>Data</label><input id="fData" type="date"></div>
+      <div><label>Ora di partenza</label><input id="fOra" type="time"></div>
+    </div>
+    <label>Classe</label>
+    <select id="fClasse">
+      <option>Standard</option><option>Premium</option><option>Business</option><option>Executive</option>
+    </select>
+    <p class="info">Scrivi le stazioni come sul sito Trenitalia. Il controllo cerca sempre 1 passeggero e va avanti fino a 10 minuti prima della partenza.</p>
+  </div>
+</main>
+
+<!-- IMPOSTAZIONI -->
+<main id="schermo-impostazioni" class="nascosto">
+  <div class="card">
+    <label>Chiave GitHub (token)</label>
+    <input id="fToken" type="password" placeholder="github_pat_...">
+    <div class="azioni" style="justify-content:flex-start;gap:10px">
+      <button class="btn primario piccolo" onclick="salvaToken()">Salva e prova</button>
+      <button class="btn secondario piccolo" onclick="mostraToken()">Mostra</button>
+    </div>
+    <p id="esitoToken" class="info"></p>
+  </div>
+  <div class="card info">
+    <b>Come creare la chiave</b>
+    <ol>
+      <li>Tocca <a href="#" onclick="Android.apri('https://github.com/settings/personal-access-tokens/new');return false">questo link</a> (si apre GitHub).</li>
+      <li><b>Token name</b>: <code>Avviso Treni</code>. <b>Expiration</b>: quella che preferisci (es. 1 anno).</li>
+      <li><b>Repository access</b>: <i>Only select repositories</i> → <code>avviso-posti-treno</code>.</li>
+      <li><b>Permissions → Repository</b>: <b>Actions</b> = <i>Read and write</i>, <b>Contents</b> = <i>Read-only</i>.</li>
+      <li>Premi <b>Generate token</b>, copia la chiave e incollala qui sopra.</li>
+    </ol>
+  </div>
+</main>
+
+<div class="barra" id="barra-lista">
+  <button class="btn secondario" id="btnVerifica" onclick="verificaOra()">Verifica ora</button>
+  <button class="btn primario" onclick="mostra('aggiungi')">+ Aggiungi treno</button>
+</div>
+<div class="barra nascosto" id="barra-aggiungi">
+  <button class="btn secondario" onclick="mostra('lista')">Annulla</button>
+  <button class="btn primario" id="btnSalvaTreno" onclick="aggiungiTreno()">Aggiungi</button>
+</div>
+
+<div id="avviso"></div>
+
+<datalist id="stazioni">
+  <option>Roma Termini</option><option>Roma Tiburtina</option><option>Napoli Centrale</option>
+  <option>Napoli Afragola</option><option>Salerno</option><option>Milano Centrale</option>
+  <option>Milano Rogoredo</option><option>Firenze S. M. Novella</option><option>Bologna Centrale</option>
+  <option>Torino Porta Nuova</option><option>Venezia S. Lucia</option><option>Verona Porta Nuova</option>
+  <option>Bari Centrale</option><option>Reggio Calabria Centrale</option><option>Lecce</option>
+</datalist>
+
+<script>
+const REPO = "https://api.github.com/repos/nitrox1978/avviso-posti-treno";
+let schermo = "lista";
+let attese = {}, contatore = 0, sondaggio = null;
+
+// ---------- ponte con Android ----------
+function chiama(metodo, url, corpo) {
+  return new Promise(ok => {
+    const id = "r" + (++contatore);
+    attese[id] = ok;
+    Android.richiesta(id, metodo, url, corpo ? JSON.stringify(corpo) : "");
+  });
+}
+function rispostaAndroid(id, stato, testo) {
+  const ok = attese[id]; delete attese[id];
+  if (ok) ok({ stato, testo });
+}
+function messaggio(t, ms) {
+  const a = document.getElementById("avviso");
+  a.textContent = t; a.style.display = "block";
+  clearTimeout(a._t); a._t = setTimeout(() => a.style.display = "none", ms || 3500);
+}
+function spiegaErrore(r) {
+  if (r.stato === 0) return "Nessuna connessione: " + r.testo;
+  if (r.stato === 401) return "Chiave GitHub non valida o scaduta (vai nelle impostazioni ⚙)";
+  if (r.stato === 403 || r.stato === 404) return "La chiave non ha i permessi giusti (Actions: lettura e scrittura, Contents: lettura)";
+  return "Errore " + r.stato;
+}
+
+// ---------- navigazione ----------
+function mostra(s) {
+  schermo = s;
+  for (const n of ["lista", "aggiungi", "impostazioni"])
+    document.getElementById("schermo-" + n).classList.toggle("nascosto", n !== s);
+  document.getElementById("barra-lista").classList.toggle("nascosto", s !== "lista");
+  document.getElementById("barra-aggiungi").classList.toggle("nascosto", s !== "aggiungi");
+  document.getElementById("btnIndietro").classList.toggle("nascosto", s === "lista");
+  document.getElementById("btnImpostazioni").classList.toggle("nascosto", s !== "lista");
+  document.getElementById("btnAggiorna").classList.toggle("nascosto", s !== "lista");
+  document.getElementById("titolo").textContent =
+    { lista: "Avviso Treni", aggiungi: "Nuovo treno", impostazioni: "Impostazioni" }[s];
+  if (s === "aggiungi") preparaModulo();
+  if (s === "impostazioni") document.getElementById("fToken").value = Android.leggi("token");
+  window.scrollTo(0, 0);
+}
+function indietro() { if (schermo !== "lista") { mostra("lista"); return true; } return false; }
+function alRitorno() { if (schermo === "lista" && Android.leggi("token")) aggiorna(); }
+
+// ---------- lettura dati ----------
+function decodifica(b64) {
+  const bin = atob(b64.replace(/\n/g, ""));
+  const byte = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder("utf-8").decode(byte);
+}
+async function leggiFile(nome, predefinito) {
+  const r = await chiama("GET", REPO + "/contents/" + nome + "?ref=main&t=" + Date.now());
+  if (r.stato === 404) return predefinito;
+  if (r.stato !== 200) throw r;
+  return JSON.parse(decodifica(JSON.parse(r.testo).content));
+}
+function dataIt(iso) { const [a, m, g] = iso.split("-"); return `${g}/${m}/${a}`; }
+function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+async function aggiorna() {
+  if (!Android.leggi("token")) { mostra("impostazioni"); return; }
+  const box = document.getElementById("treni");
+  try {
+    const [treni, stato] = await Promise.all([leggiFile("treni.json", []), leggiFile("stato.json", {})]);
+    treni.sort((x, y) => (x.data + x.ora).localeCompare(y.data + y.ora));
+    if (!treni.length) {
+      box.innerHTML = '<div class="vuoto">Nessun treno controllato.<br>Tocca <b>+ Aggiungi treno</b>.</div>';
+    } else {
+      box.innerHTML = treni.map(t => {
+        const k = `${t.numero}|${t.data}|${t.da}|${t.a}|${t.classe}`;
+        const s = stato[k];
+        let esito = '<div class="esito">In attesa del primo controllo…</div>';
+        if (s && s.ultimo_esito) {
+          const cl = s.disponibile ? "libero" : "pieno";
+          esito = `<div class="esito ${cl}">${s.disponibile ? "✅ " : ""}${esc(s.ultimo_esito)}` +
+                  `<br><small>controllato il ${esc(s.ultimo_controllo || "")}</small></div>`;
+        }
+        return `<div class="card">
+          <div class="treno-top"><span class="numero">🚄 ${esc(t.numero)}</span><span class="classe">${esc(t.classe)}</span></div>
+          <div class="tratta">${esc(t.da)} → ${esc(t.a)}</div>
+          <div class="quando">${dataIt(t.data)} · ore ${esc(t.ora)}</div>
+          ${esito}
+          <div class="azioni"><button class="btn testo piccolo" onclick="togli('${esc(t.numero)}','${t.data}')">Togli</button></div>
+        </div>`;
+      }).join("");
+    }
+  } catch (r) {
+    box.innerHTML = `<div class="card esito pieno">${esc(spiegaErrore(r))}</div>`;
+  }
+  aggiornaAttivita();
+}
+
+async function aggiornaAttivita() {
+  const r = await chiama("GET", REPO + "/actions/runs?per_page=6");
+  const box = document.getElementById("attivita");
+  if (r.stato !== 200) { box.textContent = spiegaErrore(r); return; }
+  const corse = JSON.parse(r.testo).workflow_runs || [];
+  box.innerHTML = corse.map(c => {
+    const d = new Date(c.created_at);
+    const ora = d.toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const st = c.status !== "completed" ? "⏳ in corso" : (c.conclusion === "success" ? "✔ fatto" : "✖ " + c.conclusion);
+    const auto = c.event === "schedule" ? " (automatico)" : "";
+    return `<div>${ora} · ${esc(c.name)}${auto} · ${st}</div>`;
+  }).join("") || "Nessuna attività";
+}
+
+// sondaggio per qualche minuto dopo un'azione, per vedere il risultato
+function seguiRisultato() {
+  clearInterval(sondaggio);
+  let volte = 0;
+  sondaggio = setInterval(() => { aggiorna(); if (++volte >= 15) clearInterval(sondaggio); }, 8000);
+}
+
+// ---------- azioni ----------
+async function avvia(workflow, inputs) {
+  const r = await chiama("POST", REPO + "/actions/workflows/" + workflow + "/dispatches", { ref: "main", inputs });
+  if (r.stato !== 204) { messaggio(spiegaErrore(r), 6000); return false; }
+  return true;
+}
+
+async function verificaOra() {
+  const b = document.getElementById("btnVerifica"); b.disabled = true;
+  if (await avvia("controlla.yml", { debug: "false" })) {
+    messaggio("Controllo avviato: tra circa un minuto vedi l'esito qui. Se c'è posto ti arriva la notifica.", 5000);
+    seguiRisultato();
+  }
+  setTimeout(() => b.disabled = false, 5000);
+}
+
+function preparaModulo() {
+  document.getElementById("fNumero").value = "";
+  document.getElementById("fDa").value = Android.leggi("ultimaDa");
+  document.getElementById("fA").value = Android.leggi("ultimaA");
+  document.getElementById("fData").value = "";
+  document.getElementById("fOra").value = "";
+  document.getElementById("fClasse").value = Android.leggi("ultimaClasse") || "Standard";
+}
+
+async function aggiungiTreno() {
+  const v = id => document.getElementById(id).value.trim();
+  const dati = { numero: v("fNumero"), da: v("fDa"), a: v("fA"), data: v("fData"), ora: v("fOra"), classe: v("fClasse") };
+  if (!dati.numero || !dati.da || !dati.a || !dati.data || !dati.ora) { messaggio("Compila tutti i campi"); return; }
+  if (new Date(dati.data + "T" + dati.ora) < new Date()) { messaggio("Il treno è già partito"); return; }
+  const b = document.getElementById("btnSalvaTreno"); b.disabled = true;
+  const ok = await avvia("aggiungi-treno.yml", dati);
+  b.disabled = false;
+  if (ok) {
+    Android.salva("ultimaDa", dati.da); Android.salva("ultimaA", dati.a); Android.salva("ultimaClasse", dati.classe);
+    mostra("lista");
+    messaggio("Treno " + dati.numero + " in aggiunta… Poi parte subito il primo controllo.", 5000);
+    // dopo che GitHub ha salvato il treno, faccio partire il primo controllo
+    setTimeout(() => avvia("controlla.yml", { debug: "false" }), 40000);
+    seguiRisultato();
+  }
+}
+
+async function togli(numero, data) {
+  if (!confirm("Smettere di controllare il treno " + numero + " del " + dataIt(data) + "?")) return;
+  if (await avvia("togli-treno.yml", { numero, data })) {
+    messaggio("Treno " + numero + " in rimozione… si aggiorna tra poco.", 4000);
+    seguiRisultato();
+  }
+}
+
+// ---------- impostazioni ----------
+function mostraToken() { const f = document.getElementById("fToken"); f.type = f.type === "password" ? "text" : "password"; }
+async function salvaToken() {
+  Android.salva("token", document.getElementById("fToken").value.trim());
+  const e = document.getElementById("esitoToken");
+  e.textContent = "Provo la chiave…";
+  const r1 = await chiama("GET", REPO + "/contents/treni.json?ref=main");
+  const r2 = await chiama("GET", REPO + "/actions/workflows");
+  if (r1.stato === 200 && r2.stato === 200) {
+    e.innerHTML = "✅ Chiave funzionante.";
+    setTimeout(() => { mostra("lista"); aggiorna(); }, 900);
+  } else {
+    e.textContent = "❌ " + spiegaErrore(r1.stato !== 200 ? r1 : r2);
+  }
+}
+
+// ---------- avvio ----------
+mostra("lista");
+if (Android.leggi("token")) aggiorna(); else mostra("impostazioni");
+</script>
+</body>
+</html>

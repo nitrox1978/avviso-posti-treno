@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Treno stilizzato bianco su sfondo rosso -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M40,34 h28 a10,10 0 0 1 10,10 v18 a8,8 0 0 1 -8,8 h-32 a8,8 0 0 1 -8,-8 v-18 a10,10 0 0 1 10,-10 z" />
+    <path android:fillColor="#C8102E"
+        android:pathData="M38,42 h32 v10 h-32 z" />
+    <path android:fillColor="#C8102E"
+        android:pathData="M42,62 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0" />
+    <path android:fillColor="#C8102E"
+        android:pathData="M66,62 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M40,72 l-6,6 h6 l4,-4 h20 l4,4 h6 l-6,-6 z" />
+</vector>
