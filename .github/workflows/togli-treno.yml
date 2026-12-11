@@ -1,0 +1,37 @@
+name: Togli treno
+
+on:
+  workflow_dispatch:
+    inputs:
+      numero:
+        description: "Numero del treno da non controllare più"
+        required: true
+      data:
+        description: "Data del viaggio (GG/MM/AAAA)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: treni
+  cancel-in-progress: false
+
+jobs:
+  togli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Togli dalla lista
+        env:
+          NUMERO: ${{ inputs.numero }}
+          DATA: ${{ inputs.data }}
+        run: python gestisci.py togli
+      - name: Salva
+        run: |
+          git config user.name "avviso-treni"
+          git config user.email "actions@users.noreply.github.com"
+          git add treni.json
+          git diff --cached --quiet || (git commit -m "Togli treno $NUMERO" && git pull --rebase && git push)
+        env:
+          NUMERO: ${{ inputs.numero }}

@@ -1,0 +1,41 @@
+name: Controlla posti
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      debug:
+        description: "Mostra la risposta completa di Trenitalia (per correggere problemi)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: treni
+  cancel-in-progress: false
+
+jobs:
+  controlla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Controlla i treni
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DEBUG: ${{ inputs.debug }}
+        run: python controlla.py
+      - name: Salva lo stato
+        run: |
+          git config user.name "avviso-treni"
+          git config user.email "actions@users.noreply.github.com"
+          git add treni.json stato.json
+          git diff --cached --quiet || (git commit -m "Aggiorna stato" && git pull --rebase && git push)
