@@ -1,0 +1,23 @@
+name: Compila sketch D1 mini
+
+on:
+  push:
+    paths:
+      - 'esp8266/**'
+      - '.github/workflows/esp8266.yml'
+  workflow_dispatch:
+
+jobs:
+  compila:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Installa il supporto ESP8266
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://arduino.esp8266.com/stable/package_esp8266com_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp8266:esp8266
+      - name: Compila per Wemos D1 mini
+        run: arduino-cli compile --fqbn esp8266:esp8266:d1_mini esp8266/AvvisoTreniBuzzer
