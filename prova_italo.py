@@ -15,17 +15,15 @@ def http(url, corpo=None):
         return r.read().decode("utf-8", "ignore")
 
 
-# 1) elenco stazioni
-pagina = http("https://italoinviaggio.italotreno.it/it/stazione")
-lista = pagina.split("ItaloInViaggio.Resources.stationList = ")[1].split("ItaloInViaggio.Resources.stationCoding = ")
-etichette = json.loads(lista[0].strip().rstrip(";"))
-codici = json.loads(lista[1].split("ItaloInViaggio.Resources.localizzation")[0].strip().rstrip(";"))
-print("Stazioni (esempi):", etichette[:3], codici[:3])
-mappa = {e["value"]: e["label"] for e in etichette}
-for c in codici:
-    nome = mappa.get(c.get("code"), "")
-    if any(k in nome.lower() for k in ("roma", "salerno", "napoli")):
-        print("  ", c, nome)
+# 1) elenco stazioni (solo per vedere i codici)
+try:
+    pagina = http("https://italoinviaggio.italotreno.it/it/stazione")
+    print("Pagina stazioni lunga", len(pagina))
+    for k in ("stationList", "stationCoding", "RMT", "Salerno"):
+        i = pagina.find(k)
+        print(k, "->", pagina[max(0, i-80):i+300].replace("\n", " ") if i >= 0 else "non trovato")
+except Exception as e:
+    print("Errore pagina stazioni:", e)
 
 # 2) login anonimo (come il sito)
 login = json.loads(http("https://big.ntvspa.it/BIG/v7/Rest/SessionManager.svc/Login", {
