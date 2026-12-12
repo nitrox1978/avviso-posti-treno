@@ -2,13 +2,13 @@
   "9547|2026-12-24|Roma Termini|Salerno|Standard": {
     "disponibile": false,
     "errori": 0,
-    "ultimo_controllo": "12/12 11:30",
+    "ultimo_controllo": "12/12 11:45",
     "ultimo_esito": "classe Standard esaurita"
   },
   "9516|2026-12-14|Salerno|Roma Termini|Standard": {
     "disponibile": false,
     "errori": 0,
-    "ultimo_controllo": "12/12 11:30",
+    "ultimo_controllo": "12/12 11:45",
     "ultimo_esito": "classe Standard esaurita"
   }
 }
