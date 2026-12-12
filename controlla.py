@@ -19,6 +19,9 @@ BASE = "https://www.lefrecce.it/Channels.Website.BFF.WEB/website"
 ROMA = ZoneInfo("Europe/Rome")
 MINUTI_STOP_PRIMA = 10
 FILE_TRENI = "treni.json"
+# toccando la notifica si apre l'app Trenitalia (se non e' installata, il Play Store)
+LINK_APP = "market://launch?id=com.lynxspa.prontotreno"
+LINK_SITO = "https://www.lefrecce.it/Channels.Website.WEB/"
 FILE_STATO = "stato.json"
 DEBUG = os.environ.get("DEBUG", "").lower() in ("1", "true", "si", "yes")
 
@@ -69,6 +72,8 @@ def avvisa(titolo, testo, link=None, urgente=False):
                  "Priority": "urgent" if urgente else "default"}
             if link:
                 h["Click"] = link
+                h["Actions"] = (f"view, Apri app Trenitalia, {LINK_APP}; "
+                                f"view, Sito Trenitalia, {LINK_SITO}")
             req = urllib.request.Request(
                 "https://ntfy.sh/" + urllib.parse.quote(topic),
                 data=testo.encode("utf-8"), headers=h, method="POST")
@@ -240,7 +245,7 @@ def main():
     stato = leggi_json(FILE_STATO, {})
     ora_adesso = datetime.now(ROMA)
     ancora_attivi = []
-    link = "https://www.lefrecce.it/Channels.Website.WEB/"
+    link = LINK_APP
 
     if not treni:
         log("Nessun treno da controllare.")
@@ -301,6 +306,8 @@ def main():
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "prova-avviso":
-        avvisa("Prova avviso treni", "Se leggi questo messaggio, gli avvisi funzionano. 👍")
+        avvisa("Prova avviso treni",
+               "Se leggi questo messaggio, gli avvisi funzionano. 👍 Toccalo per aprire l'app Trenitalia.",
+               link=LINK_APP)
     else:
         main()
