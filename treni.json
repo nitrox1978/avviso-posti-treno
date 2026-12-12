@@ -14,5 +14,13 @@
     "data": "2026-12-14",
     "ora": "05:50",
     "classe": "Standard"
+  },
+  {
+    "numero": "9543",
+    "da": "Roma Termini",
+    "a": "Salerno",
+    "data": "2026-12-24",
+    "ora": "18:00",
+    "classe": "Standard"
   }
 ]
