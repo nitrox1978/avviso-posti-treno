@@ -19,8 +19,8 @@ BASE = "https://www.lefrecce.it/Channels.Website.BFF.WEB/website"
 ROMA = ZoneInfo("Europe/Rome")
 MINUTI_STOP_PRIMA = 10
 FILE_TRENI = "treni.json"
-# toccando la notifica si apre l'app Trenitalia (se non e' installata, il Play Store)
-LINK_APP = "market://launch?id=com.lynxspa.prontotreno"
+# toccando la notifica si apre l'app Avviso Treni, che apre subito l'app Trenitalia
+LINK_APP = "avvisotreni://trenitalia"
 LINK_SITO = "https://www.lefrecce.it/Channels.Website.WEB/"
 FILE_STATO = "stato.json"
 DEBUG = os.environ.get("DEBUG", "").lower() in ("1", "true", "si", "yes")
