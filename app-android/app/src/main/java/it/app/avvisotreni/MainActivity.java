@@ -93,6 +93,21 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void apriTrenitalia() {
+            principale.post(() -> {
+                try {
+                    Intent app = getPackageManager().getLaunchIntentForPackage("com.lynxspa.prontotreno");
+                    if (app != null) {
+                        startActivity(app);
+                    } else {
+                        apriLink("https://www.lefrecce.it/Channels.Website.WEB/");
+                    }
+                } catch (Exception ignorato) {
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void apri(String url) {
             principale.post(() -> apriLink(url));
         }

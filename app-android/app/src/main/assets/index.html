@@ -27,6 +27,8 @@
   .btn.secondario { background:#fff; color:var(--rosso); border:1.5px solid var(--rosso); }
   .btn.piccolo { padding:7px 12px; font-size:14px; }
   .btn.testo { background:transparent; color:#A50E25; }
+  .btn.app { background:#fff; color:#1B1F24; border:1.5px solid var(--bordo); }
+  .btn.app.verde { background:var(--verde); color:#fff; border-color:var(--verde); }
   .btn:disabled { opacity:.5; }
   .barra { position:fixed; left:0; right:0; bottom:0; background:#fff; padding:12px 14px 18px; display:flex; gap:10px; box-shadow:0 -2px 8px rgba(0,0,0,.08); }
   .barra .btn { flex:1; }
@@ -210,7 +212,10 @@ async function aggiorna() {
           <div class="tratta">${esc(t.da)} → ${esc(t.a)}</div>
           <div class="quando">${dataIt(t.data)} · ore ${esc(t.ora)}</div>
           ${esito}
-          <div class="azioni"><button class="btn testo piccolo" onclick="togli('${esc(t.numero)}','${t.data}')">Togli</button></div>
+          <div class="azioni" style="justify-content:space-between">
+            <button class="btn app piccolo ${s && s.disponibile ? "verde" : ""}" onclick="Android.apriTrenitalia()">🚆 Apri app Trenitalia</button>
+            <button class="btn testo piccolo" onclick="togli('${esc(t.numero)}','${t.data}')">Togli</button>
+          </div>
         </div>`;
       }).join("");
     }
