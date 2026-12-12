@@ -196,27 +196,36 @@ def disponibilita_classe(elem, classe):
                 return float(p)
         return None
 
+    def vendibile(n):
+        st = str(n.get("status", n.get("saleStatus", ""))).upper()
+        if st and any(x in st for x in ("NOT", "SOLD", "UNAVAIL", "ESAURIT", "FULL")):
+            return False
+        d = n.get("availableAmount", n.get("available"))
+        if d is False or (isinstance(d, (int, float)) and d <= 0):
+            return False
+        return True
+
+    prezzo_min = None
+    posti_max = None
     for n in trovati:
-        stato = str(n.get("status", n.get("saleStatus", ""))).upper()
-        disponibili = n.get("availableAmount", n.get("available"))
-        if disponibili is False or (isinstance(disponibili, (int, float)) and disponibili <= 0):
+        if not vendibile(n):
             continue
-        if stato and any(s in stato for s in ("NOT", "SOLD", "UNAVAIL", "ESAURIT", "FULL")):
-            continue
-        p = prezzo_di(n)
-        if p is None:
-            for o in n.get("offers", []) or []:
-                st = str(o.get("status", "")).upper()
-                if any(s in st for s in ("NOT", "SOLD", "UNAVAIL", "FULL")):
-                    continue
-                q_disp = o.get("availableAmount")
-                if isinstance(q_disp, (int, float)) and q_disp <= 0:
-                    continue
-                q = prezzo_di(o)
-                if q is not None and (p is None or q < p):
-                    p = q
-        if p is not None:
-            return True, p, f"classe {classe} da {p:.2f} €"
+        candidati = [n] + [o for o in (n.get("offers", []) or []) if vendibile(o)]
+        for c in candidati:
+            q = prezzo_di(c)
+            if q is None:
+                continue
+            if prezzo_min is None or q < prezzo_min:
+                prezzo_min = q
+            d = c.get("availableAmount")
+            if isinstance(d, (int, float)) and not isinstance(d, bool) and d > 0:
+                posti_max = max(posti_max or 0, int(d))
+
+    if prezzo_min is not None:
+        if posti_max:
+            testo_posti = "1 posto libero" if posti_max == 1 else f"{posti_max} posti liberi"
+            return True, prezzo_min, f"classe {classe}: {testo_posti}, da {prezzo_min:.2f} €"
+        return True, prezzo_min, f"classe {classe} da {prezzo_min:.2f} €"
 
     if trovati:
         return False, None, f"classe {classe} esaurita"
