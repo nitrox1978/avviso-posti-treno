@@ -10,13 +10,26 @@ android {
         applicationId 'it.app.avvisotreni'
         minSdk 26
         targetSdk 34
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
+    }
+
+    signingConfigs {
+        fissa {
+            storeFile file('../firma.jks')
+            storePassword 'avvisotreni'
+            keyAlias 'avvisotreni'
+            keyPassword 'avvisotreni'
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig signingConfigs.fissa
+        }
         release {
             minifyEnabled false
+            signingConfig signingConfigs.fissa
         }
     }
 
