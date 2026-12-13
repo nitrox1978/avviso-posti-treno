@@ -22,5 +22,13 @@
     "data": "2026-12-24",
     "ora": "18:00",
     "classe": "Standard"
+  },
+  {
+    "numero": "9643",
+    "da": "Roma Termini",
+    "a": "Napoli Afragola",
+    "data": "2026-12-24",
+    "ora": "18:57",
+    "classe": "Standard"
   }
 ]
