@@ -2,19 +2,19 @@
   "9547|2026-12-24|Roma Termini|Salerno|Standard": {
     "disponibile": false,
     "errori": 0,
-    "ultimo_controllo": "14/12 07:01",
+    "ultimo_controllo": "14/12 07:15",
     "ultimo_esito": "classe Standard esaurita"
   },
   "9543|2026-12-24|Roma Termini|Salerno|Standard": {
     "disponibile": true,
     "errori": 0,
-    "ultimo_controllo": "14/12 07:01",
+    "ultimo_controllo": "14/12 07:15",
     "ultimo_esito": "classe Standard: 87 posti liberi, da 56.00 €"
   },
   "9643|2026-12-24|Roma Termini|Napoli Afragola|Standard": {
     "disponibile": true,
     "errori": 0,
-    "ultimo_controllo": "14/12 07:01",
+    "ultimo_controllo": "14/12 07:15",
     "ultimo_esito": "classe Standard: 107 posti liberi, da 39.90 €"
   }
 }
