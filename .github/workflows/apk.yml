@@ -28,6 +28,13 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Prepara la firma dell'app
+        env:
+          FIRMA_PASSWORD: ${{ secrets.FIRMA_PASSWORD }}
+        run: |
+          if [ -z "$FIRMA_PASSWORD" ]; then echo "Manca il secret FIRMA_PASSWORD"; exit 1; fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in firma.jks.enc -out firma.jks -pass env:FIRMA_PASSWORD
+
       - name: Compila APK
         run: gradle assembleDebug --no-daemon
 
