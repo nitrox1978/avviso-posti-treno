@@ -2,19 +2,237 @@
   "9547|2026-12-24|Roma Termini|Salerno|Standard": {
     "disponibile": false,
     "errori": 0,
-    "ultimo_controllo": "15/12 09:51",
-    "ultimo_esito": "classe Standard esaurita"
+    "ultimo_controllo": "15/12 09:57",
+    "ultimo_esito": "classe Standard esaurita",
+    "tariffe": {
+      "Standard": [
+        [
+          "Base",
+          0,
+          null
+        ],
+        [
+          "Economy",
+          0,
+          null
+        ]
+      ],
+      "Premium": [
+        [
+          "Base",
+          0,
+          null
+        ],
+        [
+          "Economy",
+          0,
+          null
+        ]
+      ],
+      "Business": [
+        [
+          "Base",
+          0,
+          null
+        ],
+        [
+          "Economy",
+          0,
+          null
+        ]
+      ],
+      "Business Area Silenzio": [
+        [
+          "Base",
+          0,
+          null
+        ],
+        [
+          "Economy",
+          0,
+          null
+        ]
+      ],
+      "Executive": [
+        [
+          "Base",
+          9,
+          135.0
+        ],
+        [
+          "Economy",
+          5,
+          114.9
+        ]
+      ]
+    }
   },
   "9543|2026-12-24|Roma Termini|Salerno|Standard": {
     "disponibile": true,
     "errori": 0,
-    "ultimo_controllo": "15/12 09:51",
-    "ultimo_esito": "classe Standard: 82 posti liberi, da 56.00 €"
+    "ultimo_controllo": "15/12 09:57",
+    "ultimo_esito": "classe Standard: 82 posti liberi, da 56.00 €",
+    "tariffe": {
+      "Standard": [
+        [
+          "Base",
+          82,
+          56.0
+        ],
+        [
+          "Economy",
+          0,
+          null
+        ]
+      ],
+      "Premium": [
+        [
+          "Base",
+          26,
+          59.0
+        ],
+        [
+          "Economy",
+          0,
+          null
+        ]
+      ],
+      "Business": [
+        [
+          "Base",
+          117,
+          69.0
+        ],
+        [
+          "Economy",
+          60,
+          53.9
+        ]
+      ],
+      "Business Area Silenzio": [
+        [
+          "Base",
+          13,
+          69.0
+        ],
+        [
+          "Economy",
+          13,
+          53.9
+        ]
+      ],
+      "Business Salottino": [
+        [
+          "Base",
+          4,
+          76.0
+        ],
+        [
+          "Economy",
+          4,
+          58.9
+        ]
+      ],
+      "Executive": [
+        [
+          "Base",
+          4,
+          135.0
+        ],
+        [
+          "Economy",
+          4,
+          114.9
+        ]
+      ]
+    }
   },
   "9643|2026-12-24|Roma Termini|Napoli Afragola|Standard": {
     "disponibile": true,
     "errori": 0,
-    "ultimo_controllo": "15/12 09:51",
-    "ultimo_esito": "classe Standard: 107 posti liberi, da 39.90 €"
+    "ultimo_controllo": "15/12 09:57",
+    "ultimo_esito": "classe Standard: 107 posti liberi, da 39.90 €",
+    "tariffe": {
+      "Standard": [
+        [
+          "Base",
+          107,
+          48.0
+        ],
+        [
+          "Economy",
+          107,
+          39.9
+        ],
+        [
+          "Super Economy",
+          0,
+          null
+        ]
+      ],
+      "Premium": [
+        [
+          "Base",
+          41,
+          58.0
+        ],
+        [
+          "Economy",
+          41,
+          41.9
+        ],
+        [
+          "Super Economy",
+          5,
+          38.9
+        ]
+      ],
+      "Business": [
+        [
+          "Base",
+          23,
+          65.0
+        ],
+        [
+          "Economy",
+          23,
+          46.9
+        ],
+        [
+          "Super Economy",
+          11,
+          38.9
+        ]
+      ],
+      "Business Area Silenzio": [
+        [
+          "Base",
+          18,
+          65.0
+        ],
+        [
+          "Economy",
+          18,
+          46.9
+        ],
+        [
+          "Super Economy",
+          11,
+          38.9
+        ]
+      ],
+      "Executive": [
+        [
+          "Base",
+          10,
+          130.0
+        ],
+        [
+          "Economy",
+          5,
+          110.9
+        ]
+      ]
+    }
   }
 }
