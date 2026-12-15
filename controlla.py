@@ -278,7 +278,7 @@ def main():
             elem = trova_treno(risposta, t["numero"])
             if DEBUG:
                 log("--- RISPOSTA (estratto) ---")
-                log(json.dumps(elem if elem else risposta, ensure_ascii=False)[:6000])
+                log(json.dumps(elem if elem else risposta, ensure_ascii=False)[:80000])
             if elem is None:
                 treni_visti = []
                 for e in risposta.get("solutions", []) or []:
