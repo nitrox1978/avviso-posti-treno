@@ -87,6 +87,8 @@
 <!-- IMPOSTAZIONI -->
 <main id="schermo-impostazioni" class="nascosto">
   <div class="card">
+    <label>Repository GitHub (utente/nome)</label>
+    <input id="fRepo" autocapitalize="none" autocorrect="off" placeholder="es. mario/avviso-posti-treno">
     <label>Chiave GitHub (token)</label>
     <input id="fToken" type="password" placeholder="github_pat_...">
     <div class="azioni" style="justify-content:flex-start;gap:10px">
@@ -100,7 +102,7 @@
     <ol>
       <li>Tocca <a href="#" onclick="Android.apri('https://github.com/settings/personal-access-tokens/new');return false">questo link</a> (si apre GitHub).</li>
       <li><b>Token name</b>: <code>Avviso Treni</code>. <b>Expiration</b>: quella che preferisci (es. 1 anno).</li>
-      <li><b>Repository access</b>: <i>Only select repositories</i> → <code>avviso-posti-treno</code>.</li>
+      <li><b>Repository access</b>: <i>Only select repositories</i> → il tuo repository degli avvisi (es. <code>avviso-posti-treno</code>).</li>
       <li><b>Permissions → Repository</b>: <b>Actions</b> = <i>Read and write</i>, <b>Contents</b> = <i>Read-only</i>.</li>
       <li>Premi <b>Generate token</b>, copia la chiave e incollala qui sopra.</li>
     </ol>
@@ -127,7 +129,9 @@
 </datalist>
 
 <script>
-const REPO = "https://api.github.com/repos/nitrox1978/avviso-posti-treno";
+const REPO_PREDEFINITO = "nitrox1978/avviso-posti-treno";
+function nomeRepo() { return (Android.leggi("repo") || REPO_PREDEFINITO).trim(); }
+function repoUrl() { return "https://api.github.com/repos/" + nomeRepo(); }
 let schermo = "lista";
 let attese = {}, contatore = 0, sondaggio = null;
 
@@ -168,7 +172,10 @@ function mostra(s) {
   document.getElementById("titolo").textContent =
     { lista: "Avviso Treni", aggiungi: "Nuovo treno", impostazioni: "Impostazioni" }[s];
   if (s === "aggiungi") preparaModulo();
-  if (s === "impostazioni") document.getElementById("fToken").value = Android.leggi("token");
+  if (s === "impostazioni") {
+    document.getElementById("fToken").value = Android.leggi("token");
+    document.getElementById("fRepo").value = nomeRepo();
+  }
   window.scrollTo(0, 0);
 }
 function indietro() { if (schermo !== "lista") { mostra("lista"); return true; } return false; }
@@ -181,7 +188,7 @@ function decodifica(b64) {
   return new TextDecoder("utf-8").decode(byte);
 }
 async function leggiFile(nome, predefinito) {
-  const r = await chiama("GET", REPO + "/contents/" + nome + "?ref=main&t=" + Date.now());
+  const r = await chiama("GET", repoUrl() + "/contents/" + nome + "?ref=main&t=" + Date.now());
   if (r.stato === 404) return predefinito;
   if (r.stato !== 200) throw r;
   return JSON.parse(decodifica(JSON.parse(r.testo).content));
@@ -226,7 +233,7 @@ async function aggiorna() {
 }
 
 async function aggiornaAttivita() {
-  const r = await chiama("GET", REPO + "/actions/runs?per_page=6");
+  const r = await chiama("GET", repoUrl() + "/actions/runs?per_page=6");
   const box = document.getElementById("attivita");
   if (r.stato !== 200) { box.textContent = spiegaErrore(r); return; }
   const corse = JSON.parse(r.testo).workflow_runs || [];
@@ -248,7 +255,7 @@ function seguiRisultato() {
 
 // ---------- azioni ----------
 async function avvia(workflow, inputs) {
-  const r = await chiama("POST", REPO + "/actions/workflows/" + workflow + "/dispatches", { ref: "main", inputs });
+  const r = await chiama("POST", repoUrl() + "/actions/workflows/" + workflow + "/dispatches", { ref: "main", inputs });
   if (r.stato !== 204) { messaggio(spiegaErrore(r), 6000); return false; }
   return true;
 }
@@ -300,11 +307,15 @@ async function togli(numero, data) {
 // ---------- impostazioni ----------
 function mostraToken() { const f = document.getElementById("fToken"); f.type = f.type === "password" ? "text" : "password"; }
 async function salvaToken() {
+  let r = document.getElementById("fRepo").value.trim()
+    .replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/i, "").replace(/\/+$/, "");
+  if (!/^[\w.-]+\/[\w.-]+$/.test(r)) { document.getElementById("esitoToken").textContent = "❌ Scrivi il repository come utente/nome"; return; }
+  Android.salva("repo", r);
   Android.salva("token", document.getElementById("fToken").value.trim());
   const e = document.getElementById("esitoToken");
   e.textContent = "Provo la chiave…";
-  const r1 = await chiama("GET", REPO + "/contents/treni.json?ref=main");
-  const r2 = await chiama("GET", REPO + "/actions/workflows");
+  const r1 = await chiama("GET", repoUrl() + "/contents/treni.json?ref=main");
+  const r2 = await chiama("GET", repoUrl() + "/actions/workflows");
   if (r1.stato === 200 && r2.stato === 200) {
     e.innerHTML = "✅ Chiave funzionante.";
     setTimeout(() => { mostra("lista"); aggiorna(); }, 900);
