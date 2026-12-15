@@ -41,6 +41,16 @@
   .attivita div { padding:4px 0; border-bottom:1px solid #F0F1F3; }
   #avviso { position:fixed; left:14px; right:14px; bottom:96px; background:#222; color:#fff; padding:12px 14px; border-radius:12px; font-size:14px; display:none; }
   .nascosto { display:none !important; }
+  details.tariffe { margin-top:8px; font-size:14px; }
+  details.tariffe summary { color:var(--rosso); font-weight:600; padding:6px 0; }
+  .tclasse { margin-top:8px; }
+  .tclasse .nome { font-weight:600; font-size:13px; color:var(--grigio); text-transform:uppercase; letter-spacing:.3px; }
+  .tclasse.scelta .nome { color:#1B1F24; }
+  .tclasse.scelta { background:#FFF7E6; border-radius:8px; padding:4px 8px; margin-left:-8px; margin-right:-8px; }
+  .triga { display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid #F0F1F3; }
+  .triga .posti { font-weight:600; }
+  .triga .posti.zero { color:#A50E25; font-weight:400; }
+  .triga .prezzo { color:var(--grigio); width:70px; text-align:right; }
   code { background:#EEF1F4; padding:1px 5px; border-radius:5px; }
   ol { padding-left:20px; } li { margin-bottom:6px; }
 </style>
@@ -193,6 +203,22 @@ async function leggiFile(nome, predefinito) {
   if (r.stato !== 200) throw r;
   return JSON.parse(decodifica(JSON.parse(r.testo).content));
 }
+function tabellaTariffe(tar, classeScelta) {
+  if (!tar || !Object.keys(tar).length) return "";
+  const scelta = classeScelta.toLowerCase();
+  const classi = Object.keys(tar).sort((a, b) =>
+    (a.toLowerCase() === scelta ? -1 : 0) - (b.toLowerCase() === scelta ? -1 : 0));
+  const blocchi = classi.map(c => {
+    const righe = tar[c].map(([nome, posti, prezzo]) => {
+      const p = posti === 0 ? '<span class="posti zero">esaurita</span>'
+              : `<span class="posti">${posti == null ? "disponibile" : posti + (posti === 1 ? " posto" : " posti")}</span>`;
+      const eur = prezzo ? prezzo.toFixed(2).replace(".", ",") + " €" : "";
+      return `<div class="triga"><span>${esc(nome)}</span>${p}<span class="prezzo">${eur}</span></div>`;
+    }).join("");
+    return `<div class="tclasse ${c.toLowerCase() === scelta ? "scelta" : ""}"><div class="nome">${esc(c)}</div>${righe}</div>`;
+  }).join("");
+  return `<details class="tariffe"><summary>Posti per tariffa</summary>${blocchi}</details>`;
+}
 function dataIt(iso) { const [a, m, g] = iso.split("-"); return `${g}/${m}/${a}`; }
 function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
@@ -212,7 +238,8 @@ async function aggiorna() {
         if (s && s.ultimo_esito) {
           const cl = s.disponibile ? "libero" : "pieno";
           esito = `<div class="esito ${cl}">${s.disponibile ? "✅ " : ""}${esc(s.ultimo_esito)}` +
-                  `<br><small>controllato il ${esc(s.ultimo_controllo || "")}</small></div>`;
+                  `<br><small>controllato il ${esc(s.ultimo_controllo || "")}</small></div>` +
+                  tabellaTariffe(s.tariffe, t.classe);
         }
         return `<div class="card">
           <div class="treno-top"><span class="numero">🚄 ${esc(t.numero)}</span><span class="classe">${esc(t.classe)}</span></div>

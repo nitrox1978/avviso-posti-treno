@@ -163,6 +163,30 @@ def _testi(x):
         yield x
 
 
+def tariffe(elem):
+    """Posti e prezzo per ogni classe e tariffa (solo per l'app, non per le notifiche)."""
+    risultato = {}
+    for g in elem.get("grids", []) or []:
+        for sv in g.get("services", []) or []:
+            for o in sv.get("offers", []) or []:
+                classe = str(o.get("serviceName") or sv.get("name") or "?").title()
+                nome = str(o.get("name") or "?")
+                nome = "Base" if nome.upper() == "BASE" else nome
+                posti = o.get("availableAmount")
+                if not isinstance(posti, int) or isinstance(posti, bool):
+                    posti = None
+                st = str(o.get("status", "")).upper()
+                if any(x in st for x in ("NOT", "SOLD", "UNAVAIL", "FULL")):
+                    posti = 0
+                p = o.get("price")
+                p = p.get("amount") if isinstance(p, dict) else p
+                p = float(p) if isinstance(p, (int, float)) and p > 0 and posti != 0 else None
+                righe = risultato.setdefault(classe, [])
+                if not any(r[0] == nome for r in righe):
+                    righe.append([nome, posti, p])
+    return risultato
+
+
 def disponibilita_classe(elem, classe):
     """
     Ritorna (disponibile: bool, prezzo: float|None, dettaglio: str).
@@ -291,6 +315,10 @@ def main():
             s["errori"] = 0
             s["ultimo_controllo"] = ora_adesso.strftime("%d/%m %H:%M")
             s["ultimo_esito"] = dettaglio
+            try:
+                s["tariffe"] = tariffe(elem)
+            except Exception as e:
+                log("Dettaglio tariffe non disponibile:", e)
 
             if libero and not s["disponibile"]:
                 avvisa("🚄 POSTO LIBERO!",
