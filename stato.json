@@ -2,17 +2,12 @@
   "9547|2026-12-24|Roma Termini|Salerno|Standard": {
     "disponibile": false,
     "errori": 0,
-    "ultimo_controllo": "21/12 23:55",
+    "ultimo_controllo": "22/12 00:01",
     "ultimo_esito": "classe Standard esaurita",
     "tariffe": {
       "Standard": [
         [
           "Base",
-          0,
-          null
-        ],
-        [
-          "Economy",
           0,
           null
         ]
@@ -22,11 +17,6 @@
           "Base",
           0,
           null
-        ],
-        [
-          "Economy",
-          0,
-          null
         ]
       ],
       "Business": [
@@ -34,21 +24,11 @@
           "Base",
           0,
           null
-        ],
-        [
-          "Economy",
-          0,
-          null
         ]
       ],
       "Business Area Silenzio": [
         [
           "Base",
-          0,
-          null
-        ],
-        [
-          "Economy",
           0,
           null
         ]
@@ -58,11 +38,6 @@
           "Base",
           9,
           135.0
-        ],
-        [
-          "Economy",
-          5,
-          114.9
         ]
       ]
     }
@@ -70,7 +45,7 @@
   "9543|2026-12-24|Roma Termini|Salerno|Standard": {
     "disponibile": true,
     "errori": 0,
-    "ultimo_controllo": "21/12 23:55",
+    "ultimo_controllo": "22/12 00:01",
     "ultimo_esito": "classe Standard: 56 posti liberi, da 56.00 €",
     "tariffe": {
       "Standard": [
@@ -78,11 +53,6 @@
           "Base",
           56,
           56.0
-        ],
-        [
-          "Economy",
-          0,
-          null
         ]
       ],
       "Premium": [
@@ -90,11 +60,6 @@
           "Base",
           22,
           65.0
-        ],
-        [
-          "Economy",
-          0,
-          null
         ]
       ],
       "Business": [
@@ -102,11 +67,6 @@
           "Base",
           105,
           69.0
-        ],
-        [
-          "Economy",
-          47,
-          53.9
         ]
       ],
       "Business Area Silenzio": [
@@ -114,11 +74,6 @@
           "Base",
           12,
           69.0
-        ],
-        [
-          "Economy",
-          12,
-          53.9
         ]
       ],
       "Business Salottino": [
@@ -126,11 +81,6 @@
           "Base",
           2,
           76.0
-        ],
-        [
-          "Economy",
-          2,
-          58.9
         ]
       ],
       "Executive": [
@@ -138,11 +88,6 @@
           "Base",
           4,
           135.0
-        ],
-        [
-          "Economy",
-          4,
-          114.9
         ]
       ]
     }
@@ -150,19 +95,14 @@
   "9643|2026-12-24|Roma Termini|Napoli Afragola|Standard": {
     "disponibile": true,
     "errori": 0,
-    "ultimo_controllo": "21/12 23:55",
-    "ultimo_esito": "classe Standard: 110 posti liberi, da 36.90 €",
+    "ultimo_controllo": "22/12 00:01",
+    "ultimo_esito": "classe Standard: 110 posti liberi, da 48.00 €",
     "tariffe": {
       "Standard": [
         [
           "Base",
           110,
           48.0
-        ],
-        [
-          "Economy",
-          66,
-          36.9
         ]
       ],
       "Premium": [
@@ -170,11 +110,6 @@
           "Base",
           42,
           58.0
-        ],
-        [
-          "Economy",
-          39,
-          41.9
         ]
       ],
       "Business": [
@@ -182,11 +117,6 @@
           "Base",
           23,
           65.0
-        ],
-        [
-          "Economy",
-          23,
-          46.9
         ]
       ],
       "Business Area Silenzio": [
@@ -194,11 +124,6 @@
           "Base",
           18,
           65.0
-        ],
-        [
-          "Economy",
-          18,
-          46.9
         ]
       ],
       "Executive": [
@@ -206,11 +131,6 @@
           "Base",
           10,
           130.0
-        ],
-        [
-          "Economy",
-          5,
-          110.9
         ]
       ]
     }
