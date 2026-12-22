@@ -2,7 +2,7 @@
   "9547|2026-12-24|Roma Termini|Salerno|Standard": {
     "disponibile": false,
     "errori": 0,
-    "ultimo_controllo": "22/12 12:50",
+    "ultimo_controllo": "22/12 12:55",
     "ultimo_esito": "classe Standard esaurita",
     "tariffe": {
       "Standard": [
@@ -45,7 +45,7 @@
   "9543|2026-12-24|Roma Termini|Salerno|Standard": {
     "disponibile": true,
     "errori": 0,
-    "ultimo_controllo": "22/12 12:50",
+    "ultimo_controllo": "22/12 12:55",
     "ultimo_esito": "classe Standard: 56 posti liberi, da 56.00 €",
     "tariffe": {
       "Standard": [
@@ -95,7 +95,7 @@
   "9643|2026-12-24|Roma Termini|Napoli Afragola|Standard": {
     "disponibile": true,
     "errori": 0,
-    "ultimo_controllo": "22/12 12:50",
+    "ultimo_controllo": "22/12 12:55",
     "ultimo_esito": "classe Standard: 110 posti liberi, da 48.00 €",
     "tariffe": {
       "Standard": [
@@ -131,6 +131,56 @@
           "Base",
           10,
           130.0
+        ]
+      ]
+    }
+  },
+  "9527|2026-12-22|Roma Termini|Salerno|Standard": {
+    "disponibile": true,
+    "errori": 0,
+    "ultimo_controllo": "22/12 12:55",
+    "ultimo_esito": "classe Standard: 4 posti liberi, da 64.00 €",
+    "tariffe": {
+      "Standard": [
+        [
+          "Base",
+          4,
+          64.0
+        ]
+      ],
+      "Premium": [
+        [
+          "Base",
+          1,
+          71.0
+        ]
+      ],
+      "Business": [
+        [
+          "Base",
+          27,
+          75.0
+        ]
+      ],
+      "Business Area Silenzio": [
+        [
+          "Base",
+          3,
+          75.0
+        ]
+      ],
+      "Business Salottino": [
+        [
+          "Base",
+          5,
+          83.0
+        ]
+      ],
+      "Executive": [
+        [
+          "Base",
+          7,
+          135.0
         ]
       ]
     }
