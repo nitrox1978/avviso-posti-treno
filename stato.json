@@ -1,8 +1,8 @@
 {
   "9547|2026-12-24|Roma Termini|Salerno|Standard": {
     "disponibile": false,
-    "errori": 1,
-    "ultimo_controllo": "24/12 17:20",
+    "errori": 0,
+    "ultimo_controllo": "24/12 17:31",
     "ultimo_esito": "classe Standard esaurita",
     "tariffe": {
       "Standard": [
@@ -44,28 +44,28 @@
   },
   "9543|2026-12-24|Roma Termini|Salerno|Standard": {
     "disponibile": true,
-    "errori": 1,
-    "ultimo_controllo": "24/12 17:20",
-    "ultimo_esito": "classe Standard: 62 posti liberi, da 56.00 €",
+    "errori": 0,
+    "ultimo_controllo": "24/12 17:31",
+    "ultimo_esito": "classe Standard: 60 posti liberi, da 56.00 €",
     "tariffe": {
       "Standard": [
         [
           "Base",
-          62,
+          60,
           56.0
         ]
       ],
       "Premium": [
         [
           "Base",
-          13,
-          65.0
+          12,
+          71.0
         ]
       ],
       "Business": [
         [
           "Base",
-          92,
+          93,
           75.0
         ]
       ],
@@ -94,8 +94,8 @@
   },
   "9641|2026-12-24|Roma Termini|Salerno|Standard": {
     "disponibile": true,
-    "errori": 1,
-    "ultimo_controllo": "24/12 17:20",
+    "errori": 0,
+    "ultimo_controllo": "24/12 17:31",
     "ultimo_esito": "classe Standard: 113 posti liberi, da 64.00 €",
     "tariffe": {
       "Standard": [
