@@ -112,6 +112,31 @@ public class MainActivity extends Activity {
             principale.post(() -> apriLink(url));
         }
 
+        /** Lettura da ViaggiaTreno (andamento treni), senza chiave GitHub. */
+        @JavascriptInterface
+        public void leggiWeb(final String id, final String url) {
+            new Thread(() -> {
+                int stato;
+                String testo;
+                try {
+                    if (!url.startsWith("http://www.viaggiatreno.it/")) throw new Exception("indirizzo non ammesso");
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(20000);
+                    c.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) AvvisoTreni");
+                    stato = c.getResponseCode();
+                    InputStream in = stato >= 400 ? c.getErrorStream() : c.getInputStream();
+                    testo = in == null ? "" : leggiTutto(in);
+                } catch (Exception e) {
+                    stato = 0;
+                    testo = String.valueOf(e.getMessage());
+                }
+                final String js = "rispostaAndroid(" + JSONObject.quote(id) + "," + stato + ","
+                        + JSONObject.quote(testo) + ")";
+                principale.post(() -> web.evaluateJavascript(js, null));
+            }).start();
+        }
+
         /** Richiesta a GitHub; la risposta arriva in JS a rispostaAndroid(id, stato, testo). */
         @JavascriptInterface
         public void richiesta(final String id, final String metodo, final String url, final String corpo) {

@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 BASE = "https://www.lefrecce.it/Channels.Website.BFF.WEB/website"
 ROMA = ZoneInfo("Europe/Rome")
 MINUTI_STOP_PRIMA = 10
+ORE_IN_LISTA_DOPO = 12   # dopo la partenza il treno resta visibile nell'app per il ritardo
 FILE_TRENI = "treni.json"
 # toccando la notifica si apre l'app Avviso Treni, che apre subito l'app Trenitalia
 LINK_APP = "avvisotreni://trenitalia"
@@ -288,14 +289,26 @@ def main():
         s = stato.setdefault(k, {"disponibile": False, "errori": 0})
         partenza = datetime.strptime(f"{t['data']} {t['ora']}", "%Y-%m-%d %H:%M").replace(tzinfo=ROMA)
 
-        if ora_adesso >= partenza - timedelta(minutes=MINUTI_STOP_PRIMA):
-            log(f"Fine controllo (meno di {MINUTI_STOP_PRIMA} minuti alla partenza): {descrizione(t)}")
-            avvisa("Controllo terminato",
-                   f"{descrizione(t)}: smetto di controllare, mancano meno di {MINUTI_STOP_PRIMA} minuti.")
+        # Il treno resta nella lista (per vedere nell'app se e' in viaggio e il ritardo)
+        # fino a ORE_IN_LISTA_DOPO ore dopo la partenza, poi viene tolto.
+        if ora_adesso >= partenza + timedelta(hours=ORE_IN_LISTA_DOPO):
+            log(f"Tolgo dalla lista (viaggio concluso): {descrizione(t)}")
             stato.pop(k, None)
             continue
 
         ancora_attivi.append(t)
+
+        if s.get("terminato"):
+            continue   # controllo posti gia' finito: niente piu' ricerche
+
+        if ora_adesso >= partenza - timedelta(minutes=MINUTI_STOP_PRIMA):
+            log(f"Fine controllo (meno di {MINUTI_STOP_PRIMA} minuti alla partenza): {descrizione(t)}")
+            avvisa("Controllo terminato",
+                   f"{descrizione(t)}: smetto di controllare, mancano meno di {MINUTI_STOP_PRIMA} minuti.")
+            s["terminato"] = True
+            s["ultimo_esito"] = "Controllo posti terminato"
+            continue
+
         log(f"\n=== {descrizione(t)} ===")
         try:
             risposta = cerca_soluzioni(t["da"], t["a"], partenza)

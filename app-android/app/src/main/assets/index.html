@@ -41,6 +41,15 @@
   .attivita div { padding:4px 0; border-bottom:1px solid #F0F1F3; }
   #avviso { position:fixed; left:14px; right:14px; bottom:96px; background:#222; color:#fff; padding:12px 14px; border-radius:12px; font-size:14px; display:none; }
   .nascosto { display:none !important; }
+  .viaggio { margin-top:10px; border:1.5px solid var(--bordo); background:#fff; border-radius:20px; padding:6px 12px; font-size:14px; font-weight:600; color:var(--grigio); }
+  .viaggio .pallino { font-size:16px; margin-right:4px; }
+  .viaggio.grigio .pallino { color:#9AA1A9; }
+  .viaggio.verde { border-color:var(--verde); color:var(--verde); }
+  .viaggio.verde .pallino { color:var(--verde); }
+  .viaggio.rosso { border-color:#A50E25; color:#A50E25; }
+  .viaggio.blu { border-color:#1A73E8; color:#1A73E8; }
+  .dett-viaggio { margin-top:8px; padding:10px; background:#F6F7F9; border-radius:10px; font-size:14px; line-height:1.55; }
+  .dett-viaggio b { color:#1B1F24; }
   details.tariffe { margin-top:8px; font-size:14px; }
   details.tariffe summary { color:var(--rosso); font-weight:600; padding:6px 0; }
   .tclasse { margin-top:8px; }
@@ -203,6 +212,119 @@ async function leggiFile(nome, predefinito) {
   if (r.stato !== 200) throw r;
   return JSON.parse(decodifica(JSON.parse(r.testo).content));
 }
+// ---------- andamento treno (ViaggiaTreno) ----------
+const VT = "http://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno/";
+let viaggi = {};          // chiave treno -> ultimo andamento letto
+let aperti = {};          // dettagli aperti
+function leggiWeb(url) {
+  return new Promise(ok => {
+    const id = "w" + (++contatore);
+    attese[id] = ok;
+    Android.leggiWeb(id, url);
+  });
+}
+function oggiIso(scarto) {
+  const d = new Date(); d.setDate(d.getDate() + (scarto || 0));
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function giornoDiViaggio(t) {
+  // il giorno del viaggio, e la notte dopo per i treni che arrivano dopo mezzanotte
+  return t.data === oggiIso(0) || (t.data === oggiIso(-1) && new Date().getHours() < 6);
+}
+function oraHM(ms) {
+  if (!ms) return "";
+  const d = new Date(ms);
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+function norm(x) { return String(x || "").toUpperCase().replace(/[^A-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
+function trovaFermata(fermate, nome) {
+  const n = norm(nome);
+  return (fermate || []).find(f => norm(f.stazione) === n)
+      || (fermate || []).find(f => norm(f.stazione).startsWith(n) || n.startsWith(norm(f.stazione)))
+      || (fermate || []).find(f => norm(f.stazione).split(" ")[0] === n.split(" ")[0] && norm(f.stazione).split(" ")[1] === n.split(" ")[1]);
+}
+async function leggiAndamento(t) {
+  const r1 = await leggiWeb(VT + "cercaNumeroTrenoTrenoAutocomplete/" + encodeURIComponent(t.numero));
+  if (r1.stato !== 200 || !r1.testo.trim()) throw new Error("treno non trovato su ViaggiaTreno");
+  const [a, m, g] = t.data.split("-");
+  const dataBreve = `${g}/${m}/${a.slice(2)}`;
+  const righe = r1.testo.trim().split("\n");
+  const riga = righe.find(x => x.includes(dataBreve)) || righe[0];
+  const [num, cod, ms] = riga.split("|")[1].trim().split("-");
+  const r2 = await leggiWeb(VT + `andamentoTreno/${cod}/${num}/${ms}`);
+  if (r2.stato !== 200 || !r2.testo.trim()) throw new Error("andamento non disponibile");
+  return JSON.parse(r2.testo);
+}
+function riassunto(t, d) {
+  const mia = trovaFermata(d.fermate, t.da);
+  const dest = trovaFermata(d.fermate, t.a);
+  const soppresso = d.provvedimento === 1 || /soppress/i.test(d.subTitle || "") ||
+                    (mia && (d.fermateSoppresse || []).includes(mia.id));
+  const rit = typeof d.ritardo === "number" ? d.ritardo : 0;
+  const testoRit = rit > 0 ? `+${rit} min` : rit < 0 ? `${rit} min (in anticipo)` : "in orario";
+  let cls = "grigio", etichetta = "Non ancora partito";
+  if (soppresso) { cls = "rosso"; etichetta = "Soppresso"; }
+  else if (d.arrivato || (dest && dest.arrivoReale)) { cls = "blu"; etichetta = "Arrivato"; }
+  else if (!d.nonPartito) { cls = "verde"; etichetta = "In viaggio · " + testoRit; }
+  // dettagli
+  const righe = [];
+  if (!d.nonPartito && !soppresso) {
+    righe.push(`Ritardo: <b>${testoRit}</b>`);
+    if (d.stazioneUltimoRilevamento && d.stazioneUltimoRilevamento !== "--")
+      righe.push(`Ultimo passaggio: <b>${esc(d.stazioneUltimoRilevamento)}</b> alle ${esc(d.compOraUltimoRilevamento || "")}`);
+  }
+  if (mia) {
+    const prev = mia.partenza_teorica || mia.programmata;
+    const reale = mia.partenzaReale;
+    const ritM = mia.ritardoPartenza || (d.nonPartito ? 0 : rit);
+    const bin = mia.binarioEffettivoPartenzaDescrizione || mia.binarioProgrammatoPartenzaDescrizione;
+    let x = `Da <b>${esc(t.da)}</b>: ` + (reale ? `partito alle <b>${oraHM(reale)}</b>`
+            : `partenza prevista <b>${oraHM(prev + Math.max(ritM, 0) * 60000)}</b>` + (ritM > 0 ? ` (orario ${oraHM(prev)})` : ""));
+    if (bin) x += ` · binario <b>${esc(bin)}</b>`;
+    righe.push(x);
+  }
+  if (dest) {
+    const prev = dest.arrivo_teorico || dest.programmata;
+    const reale = dest.arrivoReale;
+    const ritA = dest.ritardoArrivo || (d.nonPartito ? 0 : rit);
+    righe.push(`A <b>${esc(t.a)}</b>: ` + (reale ? `arrivato alle <b>${oraHM(reale)}</b>`
+               : `arrivo previsto <b>${oraHM(prev + Math.max(ritA, 0) * 60000)}</b>`));
+  }
+  if (soppresso) righe.push("<b>Il treno risulta soppresso.</b> Controlla sull'app Trenitalia.");
+  righe.push(`<small>Treno ${esc(d.compNumeroTreno || t.numero)} ${esc(d.origine || "")} → ${esc(d.destinazione || "")} · aggiornato alle ${oraHM(Date.now())}</small>`);
+  return { cls, etichetta, dettagli: righe.join("<br>") };
+}
+function chiaveT(t) { return `${t.numero}|${t.data}|${t.da}|${t.a}`; }
+function disegnaViaggio(k, t) {
+  const box = document.getElementById("viaggio-" + k);
+  if (!box) return;
+  const ck = chiaveT(t);
+  if (!giornoDiViaggio(t)) {
+    box.innerHTML = `<button class="viaggio grigio" disabled><span class="pallino">●</span>Andamento disponibile il giorno del viaggio</button>`;
+    return;
+  }
+  const v = viaggi[ck];
+  if (!v) { box.innerHTML = `<button class="viaggio grigio"><span class="pallino">●</span>Controllo l'andamento…</button>`; return; }
+  if (v.errore) {
+    box.innerHTML = `<button class="viaggio grigio" onclick="apriViaggio('${k}')"><span class="pallino">●</span>Andamento non disponibile</button>` +
+      (aperti[ck] ? `<div class="dett-viaggio">${esc(v.errore)}</div>` : "");
+    return;
+  }
+  box.innerHTML = `<button class="viaggio ${v.cls}" onclick="apriViaggio('${k}')"><span class="pallino">●</span>${esc(v.etichetta)}</button>` +
+    (aperti[ck] ? `<div class="dett-viaggio">${v.dettagli}</div>` : "");
+}
+function apriViaggio(k) { const t = treniMostrati[k]; if (!t) return; aperti[chiaveT(t)] = !aperti[chiaveT(t)]; disegnaViaggio(k, t); }
+let treniMostrati = {};
+async function aggiornaViaggi() {
+  for (const [k, t] of Object.entries(treniMostrati)) {
+    if (!giornoDiViaggio(t)) { disegnaViaggio(k, t); continue; }
+    try { viaggi[chiaveT(t)] = riassunto(t, await leggiAndamento(t)); }
+    catch (e) { viaggi[chiaveT(t)] = { errore: "ViaggiaTreno non risponde o non conosce ancora questo treno: riprovo tra poco." }; }
+    disegnaViaggio(k, t);
+  }
+}
+setInterval(() => { if (schermo === "lista" && Object.values(treniMostrati).some(giornoDiViaggio)) aggiornaViaggi(); }, 60000);
+
 function tabellaTariffe(tar, classeScelta) {
   if (!tar || !Object.keys(tar).length) return "";
   const scelta = classeScelta.toLowerCase();
@@ -231,8 +353,10 @@ async function aggiorna() {
     if (!treni.length) {
       box.innerHTML = '<div class="vuoto">Nessun treno controllato.<br>Tocca <b>+ Aggiungi treno</b>.</div>';
     } else {
-      box.innerHTML = treni.map(t => {
+      treniMostrati = {};
+      box.innerHTML = treni.map((t, i) => {
         const k = `${t.numero}|${t.data}|${t.da}|${t.a}|${t.classe}`;
+        treniMostrati["t" + i] = t;
         const s = stato[k];
         let esito = '<div class="esito">In attesa del primo controllo…</div>';
         if (s && s.ultimo_esito) {
@@ -246,12 +370,15 @@ async function aggiorna() {
           <div class="tratta">${esc(t.da)} → ${esc(t.a)}</div>
           <div class="quando">${dataIt(t.data)} · ore ${esc(t.ora)}</div>
           ${esito}
+          <div id="viaggio-t${i}"></div>
           <div class="azioni" style="justify-content:space-between">
             <button class="btn app piccolo ${s && s.disponibile ? "verde" : ""}" onclick="Android.apriTrenitalia()">🚆 Apri app Trenitalia</button>
             <button class="btn testo piccolo" onclick="togli('${esc(t.numero)}','${t.data}')">Togli</button>
           </div>
         </div>`;
       }).join("");
+      for (const [k, t] of Object.entries(treniMostrati)) disegnaViaggio(k, t);
+      aggiornaViaggi();
     }
   } catch (r) {
     box.innerHTML = `<div class="card esito pieno">${esc(spiegaErrore(r))}</div>`;
