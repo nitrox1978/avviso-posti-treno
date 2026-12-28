@@ -2,7 +2,7 @@
   "9527|2026-12-28|Roma Termini|Salerno|Standard": {
     "disponibile": true,
     "errori": 0,
-    "ultimo_controllo": "28/12 12:35",
+    "ultimo_controllo": "28/12 12:40",
     "ultimo_esito": "classe Standard: 109 posti liberi, da 56.00 €",
     "tariffe": {
       "Standard": [
@@ -15,14 +15,14 @@
       "Premium": [
         [
           "Base",
-          20,
+          14,
           65.0
         ]
       ],
       "Business": [
         [
           "Base",
-          68,
+          67,
           75.0
         ]
       ],
