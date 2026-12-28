@@ -98,7 +98,7 @@
     "disponibile": true,
     "errori": 0,
     "ultimo_controllo": "28/12 14:55",
-    "ultimo_esito": "classe Standard: 21 posti liberi, da 64.00 €",
+    "ultimo_esito": "Controllo posti terminato",
     "tariffe": {
       "Standard": [
         [
@@ -142,6 +142,7 @@
           135.0
         ]
       ]
-    }
+    },
+    "terminato": true
   }
 }
