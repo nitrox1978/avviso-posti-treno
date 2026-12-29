@@ -1,48 +1,4 @@
 {
-  "9623|2026-12-28|Roma Termini|Salerno|Standard": {
-    "disponibile": false,
-    "errori": 0,
-    "ultimo_controllo": "28/12 14:15",
-    "ultimo_esito": "Controllo posti terminato",
-    "tariffe": {
-      "Standard": [
-        [
-          "Base",
-          0,
-          null
-        ]
-      ],
-      "Premium": [
-        [
-          "Base",
-          0,
-          null
-        ]
-      ],
-      "Business": [
-        [
-          "Base",
-          0,
-          null
-        ]
-      ],
-      "Business Area Silenzio": [
-        [
-          "Base",
-          0,
-          null
-        ]
-      ],
-      "Executive": [
-        [
-          "Base",
-          5,
-          135.0
-        ]
-      ]
-    },
-    "terminato": true
-  },
   "9587|2026-12-28|Roma Termini|Salerno|Standard": {
     "disponibile": true,
     "errori": 0,
